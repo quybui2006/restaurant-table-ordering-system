@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import model.RestaurantTable;
@@ -105,6 +106,90 @@ public class RestaurantTableDAO {
             e.printStackTrace();
         }
         return null;
+    }
+
+    /**
+     * Insert a new restaurant table. table_id is an identity column, so it is
+     * not supplied here; the database-generated key is returned. table_number
+     * and qr_code must be unique (UQ_Table_Number / UQ_Table_QR) and capacity
+     * must be > 0 (CK_Table_Capacity).
+     *
+     * @param table the table to insert (table_number, capacity, qr_code and
+     *              status must be set)
+     * @return the generated table_id, or -1 if the insert failed
+     */
+    public int insertTable(RestaurantTable table) {
+        String sql = "INSERT INTO RestaurantTable (table_number, capacity, qr_code, status) "
+                + "VALUES (?, ?, ?, ?)";
+
+        try (Connection conn = DBContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            ps.setString(1, table.getTableNumber());
+            ps.setInt(2, table.getCapacity());
+            ps.setString(3, table.getQrCode());
+            ps.setString(4, table.getStatus());
+
+            int affected = ps.executeUpdate();
+            if (affected > 0) {
+                try (ResultSet keys = ps.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        return keys.getInt(1);
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return -1;
+    }
+
+    /**
+     * Update all editable fields of a table (table_number, capacity, qr_code,
+     * status). table_id is not changed. Unique/check constraints still apply.
+     *
+     * @param table the table carrying the target table_id and new values
+     * @return {@code true} if a row was updated, {@code false} otherwise
+     */
+    public boolean updateTable(RestaurantTable table) {
+        String sql = "UPDATE RestaurantTable SET table_number = ?, capacity = ?, "
+                + "qr_code = ?, status = ? WHERE table_id = ?";
+
+        try (Connection conn = DBContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, table.getTableNumber());
+            ps.setInt(2, table.getCapacity());
+            ps.setString(3, table.getQrCode());
+            ps.setString(4, table.getStatus());
+            ps.setInt(5, table.getTableId());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    /**
+     * Delete a table by its primary key.
+     * Note: will fail if the table is still referenced by an Orders or
+     * AssistanceRequest row (foreign keys).
+     *
+     * @param tableId the table_id to delete
+     * @return {@code true} if a row was deleted, {@code false} otherwise
+     */
+    public boolean deleteTable(int tableId) {
+        String sql = "DELETE FROM RestaurantTable WHERE table_id = ?";
+
+        try (Connection conn = DBContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, tableId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
     }
 
     /**

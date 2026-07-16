@@ -18,15 +18,14 @@ public class DBContext {
     // =========================================================================
     // Connection configuration
     // -------------------------------------------------------------------------
-    // These are PLACEHOLDERS. Replace them with your own values (ideally read
-    // from a config file / environment variable in a real deployment).
-    // Do NOT commit real credentials to source control.
+    // Local development values. Adjust to match your own SQL Server instance.
+    // Do NOT commit real production credentials to source control.
     // =========================================================================
-    private static final String SERVER_NAME   = "SERVER_NAME";    // e.g. localhost
-    private static final String PORT          = "PORT";           // e.g. 1433
-    private static final String DATABASE_NAME = "DATABASE_NAME";  // e.g. QDQ
-    private static final String USERNAME      = "USERNAME";       // e.g. sa
-    private static final String PASSWORD      = "PASSWORD";       // your SQL login password
+    private static final String SERVER_NAME   = "localhost";
+    private static final String PORT          = "1433";
+    private static final String DATABASE_NAME = "QDQ";
+    private static final String USERNAME      = "sa";
+    private static final String PASSWORD      = "sa";
 
     // Fully-qualified class name of the Microsoft SQL Server JDBC driver.
     private static final String DRIVER_CLASS =

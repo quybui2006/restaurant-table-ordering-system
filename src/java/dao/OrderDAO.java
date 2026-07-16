@@ -5,6 +5,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import model.Orders;
 
 /**
@@ -99,6 +101,31 @@ public class OrderDAO {
             e.printStackTrace();
         }
         return null;
+    }
+
+    /**
+     * Get all orders, newest first. Used by the Admin module to count orders by
+     * date (today's orders) and by status (pending / completed) for the
+     * dashboard and sales statistics. There is no single-status or by-date order
+     * reader, so callers filter the returned list in Java.
+     *
+     * @return a list of {@link Orders} (empty list if none found, never null)
+     */
+    public List<Orders> getAllOrders() {
+        List<Orders> orders = new ArrayList<>();
+        String sql = "SELECT " + COLUMNS + " FROM Orders ORDER BY order_id DESC";
+
+        try (Connection conn = DBContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                orders.add(mapRow(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return orders;
     }
 
     /**
