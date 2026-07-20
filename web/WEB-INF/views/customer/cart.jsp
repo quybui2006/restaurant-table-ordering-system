@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%--
     Session cart. Session: customerTable, cart.
     Attribute "error" may be set if a submit attempt failed.
@@ -22,7 +22,7 @@
         </c:if>
 
         <c:choose>
-            <c:when test="${empty cart or cart.empty}">
+            <c:when test="${empty cart or empty cart.items}">
                 <p>Your cart is empty.</p>
             </c:when>
             <c:otherwise>

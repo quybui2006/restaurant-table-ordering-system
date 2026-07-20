@@ -2,6 +2,7 @@ package controller;
 
 import cart.Cart;
 import cart.CartItem;
+import dao.DBContext;
 import dao.OrderDAO;
 import dao.OrderDetailDAO;
 import dao.RestaurantTableDAO;
@@ -10,6 +11,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import model.OrderDetail;
@@ -58,45 +61,71 @@ public class SubmitOrderServlet extends CustomerBaseServlet {
             return;
         }
 
-        // Find or create the active order for this table.
-        Orders active = orderDAO.getActiveOrderByTable(table.getTableId());
-        int orderId;
-        if (active == null) {
-            Orders order = new Orders();
-            order.setTableId(table.getTableId());
-            order.setStatus("Pending");
-            orderId = orderDAO.createOrder(order);
-            if (orderId <= 0) {
-                request.setAttribute("error", "Could not submit your order. Please try again.");
-                request.getRequestDispatcher("/WEB-INF/views/customer/cart.jsp")
-                        .forward(request, response);
-                return;
+        // Run the whole submit (create/find order + merge every cart line + mark
+        // the table Occupied) as ONE atomic transaction. If any step fails the
+        // transaction is rolled back, so a half-written order can never be left
+        // behind. The session copies are only updated after a successful commit.
+        boolean occupiedTable = false;
+        try (Connection conn = DBContext.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                // Find or create the active order for this table.
+                Orders active = orderDAO.getActiveOrderByTable(conn, table.getTableId());
+                int orderId;
+                if (active == null) {
+                    Orders order = new Orders();
+                    order.setTableId(table.getTableId());
+                    order.setStatus("Pending");
+                    orderId = orderDAO.createOrder(conn, order);
+                    if (orderId <= 0) {
+                        conn.rollback();
+                        request.setAttribute("error",
+                                "Could not submit your order. Please try again.");
+                        request.getRequestDispatcher("/WEB-INF/views/customer/cart.jsp")
+                                .forward(request, response);
+                        return;
+                    }
+                    tableDAO.updateTableStatus(conn, table.getTableId(), "Occupied");
+                    occupiedTable = true;
+                } else {
+                    orderId = active.getOrderId();
+                }
+
+                // Map existing lines by food_id so we can merge quantities.
+                Map<Integer, OrderDetail> existing = new HashMap<>();
+                for (OrderDetail d : orderDetailDAO.getOrderDetails(conn, orderId)) {
+                    existing.put(d.getFoodId(), d);
+                }
+
+                for (CartItem item : cart.getItems()) {
+                    OrderDetail already = existing.get(item.getFoodId());
+                    if (already != null) {
+                        orderDetailDAO.updateQuantity(conn, already.getOrderDetailId(),
+                                already.getQuantity() + item.getQuantity());
+                    } else {
+                        OrderDetail line = new OrderDetail(
+                                0, orderId, item.getFoodId(), item.getQuantity(), item.getUnitPrice());
+                        orderDetailDAO.addFoodToOrder(conn, line);
+                    }
+                }
+
+                conn.commit();
+            } catch (SQLException txEx) {
+                conn.rollback();
+                throw txEx;
             }
-            // Reflect occupancy in the database and in this session's copy.
-            tableDAO.updateTableStatus(table.getTableId(), "Occupied");
+        } catch (SQLException e) {
+            e.printStackTrace();
+            request.setAttribute("error", "Could not submit your order. Please try again.");
+            request.getRequestDispatcher("/WEB-INF/views/customer/cart.jsp")
+                    .forward(request, response);
+            return;
+        }
+
+        // Commit succeeded: reflect occupancy in this session's table copy.
+        if (occupiedTable) {
             table.setStatus("Occupied");
-        } else {
-            orderId = active.getOrderId();
         }
-
-        // Map existing lines by food_id so we can merge quantities.
-        Map<Integer, OrderDetail> existing = new HashMap<>();
-        for (OrderDetail d : orderDetailDAO.getOrderDetails(orderId)) {
-            existing.put(d.getFoodId(), d);
-        }
-
-        for (CartItem item : cart.getItems()) {
-            OrderDetail already = existing.get(item.getFoodId());
-            if (already != null) {
-                orderDetailDAO.updateQuantity(already.getOrderDetailId(),
-                        already.getQuantity() + item.getQuantity());
-            } else {
-                OrderDetail line = new OrderDetail(
-                        0, orderId, item.getFoodId(), item.getQuantity(), item.getUnitPrice());
-                orderDetailDAO.addFoodToOrder(line);
-            }
-        }
-
         cart.clear();
         response.sendRedirect(request.getContextPath() + "/order/status");
     }

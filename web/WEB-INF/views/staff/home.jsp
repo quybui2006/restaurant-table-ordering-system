@@ -1,12 +1,9 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="model.Account" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%--
     Staff dashboard landing page. Reached via /staff/home (StaffHomeServlet),
     protected by AuthFilter (Staff role only).
 --%>
-<%
-    Account acc = (Account) session.getAttribute("account");
-%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -15,8 +12,8 @@
     </head>
     <body>
         <h2>Staff Dashboard</h2>
-        <p>Welcome, <%= acc == null ? "" : acc.getFullName() %>
-           (<%= session.getAttribute("role") %>)</p>
+        <p>Welcome, <c:out value="${sessionScope.account.fullName}"/>
+           (<c:out value="${sessionScope.role}"/>)</p>
 
         <p>Modules:</p>
         <ul>

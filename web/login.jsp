@@ -1,4 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%--
     login.jsp - Staff/Admin login form.
     Posts to /login (LoginServlet). On failure, LoginServlet forwards back here
@@ -13,15 +14,15 @@
     <body>
         <h2>QDQ - Staff / Admin Login</h2>
 
-        <% if (request.getAttribute("error") != null) { %>
-            <p style="color:red;"><%= request.getAttribute("error") %></p>
-        <% } %>
+        <c:if test="${not empty error}">
+            <p style="color:red;"><c:out value="${error}"/></p>
+        </c:if>
 
         <form method="post" action="${pageContext.request.contextPath}/login">
             <p>
                 <label>Username:</label><br/>
                 <input type="text" name="username"
-                       value="<%= request.getAttribute("username") == null ? "" : request.getAttribute("username") %>"
+                       value="<c:out value='${username}'/>"
                        autofocus/>
             </p>
             <p>

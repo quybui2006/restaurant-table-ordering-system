@@ -214,4 +214,19 @@ public class RestaurantTableDAO {
         }
         return false;
     }
+
+    /**
+     * {@link #updateTableStatus(int, String)} using a caller-managed connection,
+     * so freeing/occupying a table can take part in the same transaction as the
+     * order it belongs to (see SubmitOrderServlet). The caller owns the
+     * connection; SQLException is allowed to propagate so it can roll back.
+     */
+    public boolean updateTableStatus(Connection conn, int tableId, String status) throws SQLException {
+        String sql = "UPDATE RestaurantTable SET status = ? WHERE table_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, status);
+            ps.setInt(2, tableId);
+            return ps.executeUpdate() > 0;
+        }
+    }
 }

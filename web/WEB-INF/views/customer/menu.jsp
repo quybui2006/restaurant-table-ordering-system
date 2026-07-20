@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%--
     Customer menu. Attributes:
       categories : List<Category> (active, with items)
@@ -21,7 +21,7 @@
 
         <p>
             <a href="${ctx}/cart">View Cart</a>
-            <c:if test="${not empty sessionScope.cart and not sessionScope.cart.empty}">
+            <c:if test="${not empty sessionScope.cart and not empty sessionScope.cart.items}">
                 (<c:out value="${sessionScope.cart.totalQuantity}"/> items,
                 <fmt:formatNumber value="${sessionScope.cart.total}" type="number" groupingUsed="true"/> &#273;)
             </c:if>

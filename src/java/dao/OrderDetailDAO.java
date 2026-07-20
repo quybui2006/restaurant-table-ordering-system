@@ -144,4 +144,60 @@ public class OrderDetailDAO {
         }
         return details;
     }
+
+    // =========================================================================
+    // Transaction-aware overloads
+    // -------------------------------------------------------------------------
+    // These take a caller-managed Connection so the whole "submit order" unit of
+    // work (create order + all lines) is one atomic transaction. The caller owns
+    // the connection (commit/rollback/close); these methods do not open or close
+    // it and let SQLException propagate so the caller can roll back.
+    // =========================================================================
+
+    /** {@link #getOrderDetails(int)} using a caller-managed connection. */
+    public List<OrderDetail> getOrderDetails(Connection conn, int orderId) throws SQLException {
+        List<OrderDetail> details = new ArrayList<>();
+        String sql = "SELECT " + COLUMNS
+                + " FROM OrderDetail WHERE order_id = ? ORDER BY order_detail_id";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, orderId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    details.add(mapRow(rs));
+                }
+            }
+        }
+        return details;
+    }
+
+    /** {@link #addFoodToOrder(OrderDetail)} using a caller-managed connection. */
+    public int addFoodToOrder(Connection conn, OrderDetail detail) throws SQLException {
+        String sql = "INSERT INTO OrderDetail (order_id, food_id, quantity, unit_price) "
+                + "VALUES (?, ?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setInt(1, detail.getOrderId());
+            ps.setInt(2, detail.getFoodId());
+            ps.setInt(3, detail.getQuantity());
+            ps.setBigDecimal(4, detail.getUnitPrice());
+            int affected = ps.executeUpdate();
+            if (affected > 0) {
+                try (ResultSet keys = ps.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        return keys.getInt(1);
+                    }
+                }
+            }
+        }
+        return -1;
+    }
+
+    /** {@link #updateQuantity(int, int)} using a caller-managed connection. */
+    public boolean updateQuantity(Connection conn, int orderDetailId, int quantity) throws SQLException {
+        String sql = "UPDATE OrderDetail SET quantity = ? WHERE order_detail_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, quantity);
+            ps.setInt(2, orderDetailId);
+            return ps.executeUpdate() > 0;
+        }
+    }
 }

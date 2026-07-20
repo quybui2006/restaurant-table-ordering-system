@@ -199,4 +199,48 @@ public class OrderDAO {
         }
         return false;
     }
+
+    // =========================================================================
+    // Transaction-aware overloads
+    // -------------------------------------------------------------------------
+    // These take a Connection supplied by the caller so several DAO operations
+    // can share ONE transaction (see SubmitOrderServlet). The caller owns the
+    // connection: it sets autoCommit(false), commits/rolls back and closes it.
+    // These methods therefore do NOT open or close the connection themselves and
+    // let SQLException propagate so the caller can roll back.
+    // =========================================================================
+
+    /** {@link #getActiveOrderByTable(int)} using a caller-managed connection. */
+    public Orders getActiveOrderByTable(Connection conn, int tableId) throws SQLException {
+        String sql = "SELECT " + COLUMNS
+                + " FROM Orders WHERE table_id = ? AND status IN " + ACTIVE_STATUSES;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, tableId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapRow(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** {@link #createOrder(Orders)} using a caller-managed connection. */
+    public int createOrder(Connection conn, Orders order) throws SQLException {
+        String sql = "INSERT INTO Orders (table_id, status, note) VALUES (?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setInt(1, order.getTableId());
+            ps.setString(2, order.getStatus() != null ? order.getStatus() : "Pending");
+            ps.setString(3, order.getNote());
+            int affected = ps.executeUpdate();
+            if (affected > 0) {
+                try (ResultSet keys = ps.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        return keys.getInt(1);
+                    }
+                }
+            }
+        }
+        return -1;
+    }
 }

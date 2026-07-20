@@ -74,7 +74,12 @@ public class LoginServlet extends HttpServlet {
         Role role = roleDAO.getRoleById(account.getRoleId());
         String roleName = (role != null) ? role.getRoleName() : null;
 
-        // Fresh session to avoid session-fixation.
+        // Prevent session fixation: discard any pre-login session and issue a
+        // brand-new one (new session id) at the moment privileges are granted.
+        HttpSession oldSession = request.getSession(false);
+        if (oldSession != null) {
+            oldSession.invalidate();
+        }
         HttpSession session = request.getSession(true);
         session.setAttribute(SessionConst.ACCOUNT, account);
         session.setAttribute(SessionConst.ROLE, roleName);
