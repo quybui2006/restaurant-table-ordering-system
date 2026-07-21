@@ -9,71 +9,127 @@
       activeTables, availableTables: int
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="navActive" value="statistics"/>
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>QDQ - Sales Statistics</title>
+        <title>QDQ &mdash; Sales Statistics</title>
+        <%@ include file="/WEB-INF/views/common/styles.jspf" %>
     </head>
     <body>
-        <p><a href="${ctx}/admin/home">&larr; Admin home</a></p>
-        <h2>Sales Statistics</h2>
+        <div class="qdq-shell">
+            <%@ include file="/WEB-INF/views/admin/_nav.jspf" %>
 
-        <table border="1" cellpadding="8" cellspacing="0">
-            <tr><th>Total completed orders</th><td><c:out value="${completedOrders}"/></td></tr>
-            <tr><th>Active (occupied) tables</th><td><c:out value="${activeTables}"/></td></tr>
-            <tr><th>Available tables</th><td><c:out value="${availableTables}"/></td></tr>
-        </table>
+            <main class="main">
+                <div class="container-qdq">
+                    <a href="${ctx}/admin/home" class="link--back mb-3">&larr; Admin home</a>
+                    <h1 class="section-title">Sales Statistics</h1>
 
-        <h3>Revenue by Day</h3>
-        <c:choose>
-            <c:when test="${empty revenueByDay}"><p style="color:gray;">No paid invoices yet.</p></c:when>
-            <c:otherwise>
-                <table border="1" cellpadding="6" cellspacing="0">
-                    <tr><th>Date</th><th>Invoices</th><th>Revenue</th></tr>
-                    <c:forEach var="row" items="${revenueByDay}">
-                        <tr>
-                            <td><c:out value="${row.label}"/></td>
-                            <td><c:out value="${row.invoiceCount}"/></td>
-                            <td><fmt:formatNumber value="${row.revenue}" type="number" groupingUsed="true"/> &#273;</td>
-                        </tr>
-                    </c:forEach>
-                </table>
-            </c:otherwise>
-        </c:choose>
+                    <div class="stat-grid section">
+                        <div class="stat stat--ink">
+                            <span class="stat__label">Completed orders</span>
+                            <span class="stat__value"><c:out value="${completedOrders}"/></span>
+                            <span class="stat__hint" style="color:var(--stone);">all time</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat__label">Occupied tables</span>
+                            <span class="stat__value"><c:out value="${activeTables}"/></span>
+                            <span class="stat__hint">in service now</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat__label">Available tables</span>
+                            <span class="stat__value"><c:out value="${availableTables}"/></span>
+                            <span class="stat__hint">ready to seat</span>
+                        </div>
+                    </div>
 
-        <h3>Revenue by Month</h3>
-        <c:choose>
-            <c:when test="${empty revenueByMonth}"><p style="color:gray;">No paid invoices yet.</p></c:when>
-            <c:otherwise>
-                <table border="1" cellpadding="6" cellspacing="0">
-                    <tr><th>Month</th><th>Invoices</th><th>Revenue</th></tr>
-                    <c:forEach var="row" items="${revenueByMonth}">
-                        <tr>
-                            <td><c:out value="${row.label}"/></td>
-                            <td><c:out value="${row.invoiceCount}"/></td>
-                            <td><fmt:formatNumber value="${row.revenue}" type="number" groupingUsed="true"/> &#273;</td>
-                        </tr>
-                    </c:forEach>
-                </table>
-            </c:otherwise>
-        </c:choose>
+                    <section class="section">
+                        <h2 class="h-md mb-3">Revenue by Day</h2>
+                        <c:choose>
+                            <c:when test="${empty revenueByDay}">
+                                <div class="empty-state">No paid invoices yet.</div>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="panel qtable-wrap">
+                                    <table class="qtable">
+                                        <thead><tr><th>Date</th><th class="num">Invoices</th><th class="num">Revenue</th></tr></thead>
+                                        <tbody>
+                                            <c:forEach var="row" items="${revenueByDay}">
+                                                <tr>
+                                                    <td class="strong"><c:out value="${row.label}"/></td>
+                                                    <td class="num"><c:out value="${row.invoiceCount}"/></td>
+                                                    <td class="num"><fmt:formatNumber value="${row.revenue}" type="number" groupingUsed="true"/> &#273;</td>
+                                                </tr>
+                                            </c:forEach>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </c:otherwise>
+                        </c:choose>
+                    </section>
 
-        <h3>Best-Selling Food Items</h3>
-        <c:choose>
-            <c:when test="${empty bestSellers}"><p style="color:gray;">No sales yet.</p></c:when>
-            <c:otherwise>
-                <table border="1" cellpadding="6" cellspacing="0">
-                    <tr><th>#</th><th>Food item</th><th>Quantity sold</th></tr>
-                    <c:forEach var="s" items="${bestSellers}" varStatus="st">
-                        <tr>
-                            <td><c:out value="${st.index + 1}"/></td>
-                            <td><c:out value="${s.name}"/></td>
-                            <td><c:out value="${s.quantity}"/></td>
-                        </tr>
-                    </c:forEach>
-                </table>
-            </c:otherwise>
-        </c:choose>
+                    <section class="section">
+                        <h2 class="h-md mb-3">Revenue by Month</h2>
+                        <c:choose>
+                            <c:when test="${empty revenueByMonth}">
+                                <div class="empty-state">No paid invoices yet.</div>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="panel qtable-wrap">
+                                    <table class="qtable">
+                                        <thead><tr><th>Month</th><th class="num">Invoices</th><th class="num">Revenue</th></tr></thead>
+                                        <tbody>
+                                            <c:forEach var="row" items="${revenueByMonth}">
+                                                <tr>
+                                                    <td class="strong"><c:out value="${row.label}"/></td>
+                                                    <td class="num"><c:out value="${row.invoiceCount}"/></td>
+                                                    <td class="num"><fmt:formatNumber value="${row.revenue}" type="number" groupingUsed="true"/> &#273;</td>
+                                                </tr>
+                                            </c:forEach>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </c:otherwise>
+                        </c:choose>
+                    </section>
+
+                    <section class="section">
+                        <h2 class="h-md mb-3">Best-Selling Food Items</h2>
+                        <c:choose>
+                            <c:when test="${empty bestSellers}">
+                                <div class="empty-state">No sales yet.</div>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="panel qtable-wrap">
+                                    <table class="qtable">
+                                        <thead><tr><th>#</th><th>Food item</th><th class="num">Quantity sold</th></tr></thead>
+                                        <tbody>
+                                            <c:forEach var="s" items="${bestSellers}" varStatus="st">
+                                                <tr>
+                                                    <td class="muted"><c:out value="${st.index + 1}"/></td>
+                                                    <td class="strong"><c:out value="${s.name}"/></td>
+                                                    <td class="num"><c:out value="${s.quantity}"/></td>
+                                                </tr>
+                                            </c:forEach>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </c:otherwise>
+                        </c:choose>
+                    </section>
+                </div>
+            </main>
+
+            <footer class="site-footer">
+                <div class="container-qdq site-footer__inner">
+                    <div class="footer-fine" style="border:none;margin:0;padding:0;">
+                        <span>&copy; QDQ Kitchen &middot; Admin Console</span>
+                        <a class="link" href="${ctx}/logout">Logout</a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+        <%@ include file="/WEB-INF/views/common/scripts.jspf" %>
     </body>
 </html>
