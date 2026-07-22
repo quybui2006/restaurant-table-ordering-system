@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%--
     Admin home / navigation hub. Reached via /admin/home (AdminHomeServlet),
@@ -33,15 +33,6 @@
                     </ul>
                 </div>
             </main>
-
-            <footer class="site-footer">
-                <div class="container-qdq site-footer__inner">
-                    <div class="footer-fine" style="border:none;margin:0;padding:0;">
-                        <span>&copy; QDQ Kitchen &middot; Admin Console</span>
-                        <a class="link" href="${ctx}/logout">Logout</a>
-                    </div>
-                </div>
-            </footer>
         </div>
         <%@ include file="/WEB-INF/views/common/scripts.jspf" %>
     </body>

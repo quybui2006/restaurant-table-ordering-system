@@ -1,18 +1,29 @@
 <%-- Customer top navigation. Expects session: customerTable.
      Set ${navActive} (menu|status) before including to highlight a link.
-     The cart is part of the menu page, so it has no link of its own. --%>
+     The cart lives on the menu page itself, so it has no link of its own. --%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="nctx" value="${pageContext.request.contextPath}"/>
 <header class="site-nav">
-    <div class="container-qdq site-nav__inner">
+    <nav class="container-qdq site-nav__inner" aria-label="Main">
         <ul class="nav-links nav-links--plain">
-            <li><a href="${nctx}/menu" class="${navActive eq 'menu' ? 'is-active' : ''}">Menu</a></li>
-            <li><a href="${nctx}/order/status" class="${navActive eq 'status' ? 'is-active' : ''}">Order Status</a></li>
+            <li>
+                <a href="${nctx}/menu" class="${navActive eq 'menu' ? 'is-active' : ''}"
+                   <c:if test="${navActive eq 'menu'}">aria-current="page"</c:if>>Menu</a>
+            </li>
+            <li>
+                <a href="${nctx}/order/status" class="${navActive eq 'status' ? 'is-active' : ''}"
+                   <c:if test="${navActive eq 'status'}">aria-current="page"</c:if>>Order Status</a>
+            </li>
         </ul>
         <div class="nav-right">
-            <c:if test="${not empty sessionScope.customerTable}">
-                <span class="nav-tag">Table <b><c:out value="${sessionScope.customerTable.tableNumber}"/></b></span>
-            </c:if>
+            <c:choose>
+                <c:when test="${not empty sessionScope.customerTable}">
+                    <span class="nav-tag">Table <b><c:out value="${sessionScope.customerTable.tableNumber}"/></b></span>
+                </c:when>
+                <c:otherwise>
+                    <span class="caption">No table selected</span>
+                </c:otherwise>
+            </c:choose>
         </div>
-    </div>
+    </nav>
 </header>

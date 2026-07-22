@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%--
@@ -30,7 +30,7 @@
                         <div class="stat stat--ink">
                             <span class="stat__label">Total revenue</span>
                             <span class="stat__value"><fmt:formatNumber value="${totalRevenue}" type="number" groupingUsed="true"/></span>
-                            <span class="stat__hint" style="color:var(--stone);">&#273; from ${totalInvoices} invoices</span>
+                            <span class="stat__hint">&#273; from ${totalInvoices} invoices</span>
                         </div>
                         <div class="stat">
                             <span class="stat__label">Today's orders</span>
@@ -79,15 +79,6 @@
                     </ul>
                 </div>
             </main>
-
-            <footer class="site-footer">
-                <div class="container-qdq site-footer__inner">
-                    <div class="footer-fine" style="border:none;margin:0;padding:0;">
-                        <span>&copy; QDQ Kitchen &middot; Admin Console</span>
-                        <a class="link" href="${ctx}/logout">Logout</a>
-                    </div>
-                </div>
-            </footer>
         </div>
         <%@ include file="/WEB-INF/views/common/scripts.jspf" %>
     </body>

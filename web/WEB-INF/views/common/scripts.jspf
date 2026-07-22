@@ -1,16 +1,25 @@
-<%-- Shared end-of-body scripts: Bootstrap bundle + tiny nav-drawer toggle. --%>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<%-- Shared end-of-body script: the console nav drawer (staff / admin).
+     No framework JS is loaded - every page works without JavaScript. --%>
 <script>
     (function () {
         var toggle = document.querySelector('[data-nav-toggle]');
         var menu = document.getElementById('primaryNav');
         var scrim = document.querySelector('.nav-scrim');
         if (!toggle || !menu) return;
-        function close() { menu.classList.remove('is-open'); if (scrim) scrim.classList.remove('is-open'); }
+
+        function setOpen(open) {
+            menu.classList.toggle('is-open', open);
+            if (scrim) scrim.classList.toggle('is-open', open);
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        toggle.setAttribute('aria-expanded', 'false');
         toggle.addEventListener('click', function () {
-            menu.classList.toggle('is-open');
-            if (scrim) scrim.classList.toggle('is-open');
+            setOpen(!menu.classList.contains('is-open'));
         });
-        if (scrim) scrim.addEventListener('click', close);
+        if (scrim) scrim.addEventListener('click', function () { setOpen(false); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') setOpen(false);
+        });
     })();
 </script>

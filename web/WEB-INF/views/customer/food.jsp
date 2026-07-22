@@ -21,10 +21,10 @@
 
             <main class="main">
                 <div class="container-qdq">
-                    <a href="${ctx}/menu" class="link--back mb-4">&larr; Back to menu</a>
+                    <a href="${ctx}/menu" class="link--back mb-3">&larr; Back to menu</a>
 
                     <c:if test="${not empty error}">
-                        <div class="note note--error"><c:out value="${error}"/></div>
+                        <div class="note note--error" role="alert"><c:out value="${error}"/></div>
                     </c:if>
 
                     <c:choose>
@@ -35,19 +35,16 @@
                             </div>
                         </c:when>
                         <c:otherwise>
-                            <div class="split mt-3">
-                                <div class="food-card__media ${empty food.imageUrl ? 'food-card__media--empty' : ''}" style="aspect-ratio:4/5;">
-                                    <c:choose>
-                                        <c:when test="${not empty food.imageUrl}">
-                                            <img src="<c:out value='${food.imageUrl}'/>" alt="<c:out value='${food.foodName}'/>"/>
-                                        </c:when>
-                                        <c:otherwise>&nbsp;</c:otherwise>
-                                    </c:choose>
+                            <div class="detail-grid">
+                                <div class="detail-media ${empty food.imageUrl ? 'food-card__media--empty' : ''}">
+                                    <c:if test="${not empty food.imageUrl}">
+                                        <img src="<c:out value='${food.imageUrl}'/>" alt="<c:out value='${food.foodName}'/>"/>
+                                    </c:if>
                                 </div>
 
                                 <div class="panel">
-                                    <h1 class="h-xl mb-3"><c:out value="${food.foodName}"/></h1>
-                                    <p class="price price--lg mb-4">
+                                    <h1 class="page-head__title mb-2"><c:out value="${food.foodName}"/></h1>
+                                    <p class="price price--lg mb-3">
                                         <fmt:formatNumber value="${food.price}" type="number" groupingUsed="true"/> &#273;
                                     </p>
 
@@ -57,30 +54,29 @@
 
                                     <c:choose>
                                         <c:when test="${food.available}">
-                                            <form method="post" action="${ctx}/cart" class="stack">
+                                            <form method="post" action="${ctx}/cart">
                                                 <input type="hidden" name="action" value="add"/>
                                                 <input type="hidden" name="id" value="${food.foodId}"/>
-                                                <div class="btn-row">
-                                                    <div class="field" style="margin:0;">
-                                                        <label for="qty" class="caption-sm">Quantity</label>
-                                                        <input class="qty-input" id="qty" type="number" name="qty" value="1" min="1"/>
-                                                    </div>
+                                                <div class="field">
+                                                    <label for="qty">Quantity</label>
+                                                    <input class="qty-input" id="qty" type="number" name="qty" value="1" min="1" step="1"/>
                                                 </div>
-                                                <button type="submit" class="qbtn qbtn--ink qbtn--block">Add to cart</button>
+                                                <button type="submit" class="qbtn qbtn--accent qbtn--block">Add to cart</button>
                                             </form>
                                         </c:when>
                                         <c:otherwise>
-                                            <div class="note">Currently unavailable. Please choose another dish from the <a class="link" href="${ctx}/menu">menu</a>.</div>
+                                            <div class="note">
+                                                Currently unavailable. Please choose another dish from the
+                                                <a class="link" href="${ctx}/menu">menu</a>.
+                                            </div>
                                         </c:otherwise>
                                     </c:choose>
-
                                 </div>
                             </div>
                         </c:otherwise>
                     </c:choose>
                 </div>
             </main>
-
         </div>
     </body>
 </html>

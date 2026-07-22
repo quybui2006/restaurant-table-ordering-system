@@ -10,6 +10,7 @@
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="navActive" value="status"/>
+<c:set var="table" value="${sessionScope.customerTable}"/>
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -23,18 +24,25 @@
 
             <main class="main">
                 <div class="container-qdq">
-                    <a href="${ctx}/menu" class="link--back mb-3">&larr; Back to menu</a>
-                    <h1 class="section-title">Order Status</h1>
+
+                    <div class="page-head">
+                        <div>
+                            <a href="${ctx}/menu" class="link--back mb-2">&larr; Back to menu</a>
+                            <h1 class="page-head__title">Order status</h1>
+                            <p class="page-head__sub">Track what the kitchen is preparing for your table.</p>
+                        </div>
+                        <a href="${ctx}/menu" class="qbtn qbtn--outline qbtn--sm">Add more dishes</a>
+                    </div>
 
                     <c:choose>
                         <c:when test="${param.requested eq 'call'}">
-                            <div class="note note--success">A staff member has been called and will be with you shortly.</div>
+                            <div class="note note--success" role="status">A staff member has been called and will be with you shortly.</div>
                         </c:when>
                         <c:when test="${param.requested eq 'bill'}">
-                            <div class="note note--success">Your bill has been requested. Staff will prepare it shortly.</div>
+                            <div class="note note--success" role="status">Your bill has been requested. Staff will prepare it shortly.</div>
                         </c:when>
                         <c:when test="${param.requested eq 'error' or param.requested eq 'invalid'}">
-                            <div class="note note--error">Sorry, we could not send your request. Please try again.</div>
+                            <div class="note note--error" role="alert">Sorry, we could not send your request. Please try again.</div>
                         </c:when>
                     </c:choose>
 
@@ -42,27 +50,51 @@
                         <c:when test="${empty order}">
                             <div class="empty-state">
                                 <p class="h-lg">No active order yet</p>
-                                <p>Browse the menu to place your first order.</p>
-                                <a href="${ctx}/menu" class="qbtn qbtn--ink mt-3">Go to the menu</a>
+                                <p>Once you submit an order it will appear here with live kitchen status.</p>
+                                <a href="${ctx}/menu" class="qbtn qbtn--ink mt-3">Browse the menu</a>
                             </div>
                         </c:when>
                         <c:otherwise>
-                            <div class="split">
+                            <div class="order-grid">
+
+                                <%-- ------------------- Order detail ---------------------- --%>
                                 <div class="panel">
-                                    <div class="flex-between mb-3">
+                                    <div class="meta-grid">
                                         <div>
-                                            <p class="eyebrow" style="margin-bottom:4px;">Order #<c:out value="${order.orderId}"/></p>
-                                            <span class="badge-status badge-status--info"><c:out value="${order.status}"/></span>
+                                            <span class="meta__label">Order</span>
+                                            <span class="meta__value">#<c:out value="${order.orderId}"/></span>
+                                        </div>
+                                        <c:if test="${not empty table}">
+                                            <div>
+                                                <span class="meta__label">Table</span>
+                                                <span class="meta__value"><c:out value="${table.tableNumber}"/></span>
+                                            </div>
+                                        </c:if>
+                                        <c:if test="${not empty order.createdAt}">
+                                            <div>
+                                                <span class="meta__label">Placed</span>
+                                                <span class="meta__value"><fmt:formatDate value="${order.createdAt}" pattern="HH:mm"/></span>
+                                            </div>
+                                        </c:if>
+                                        <div>
+                                            <span class="meta__label">Status</span>
+                                            <span class="meta__value">
+                                                <c:choose>
+                                                    <c:when test="${order.status eq 'Pending'}"><span class="badge-status badge-status--warn">Pending</span></c:when>
+                                                    <c:when test="${order.status eq 'Completed' or order.status eq 'Served'}"><span class="badge-status badge-status--ok"><c:out value="${order.status}"/></span></c:when>
+                                                    <c:otherwise><span class="badge-status badge-status--info"><c:out value="${order.status}"/></span></c:otherwise>
+                                                </c:choose>
+                                            </span>
                                         </div>
                                     </div>
 
-                                    <%-- Progress stepper --%>
+                                    <p class="eyebrow">Progress</p>
                                     <c:set var="past" value="${true}"/>
                                     <ul class="steps">
                                         <c:forEach var="s" items="Pending,Preparing,Ready,Served,Completed">
                                             <c:choose>
                                                 <c:when test="${s eq order.status}">
-                                                    <li class="step is-current"><span class="step__dot"></span><c:out value="${s}"/></li>
+                                                    <li class="step is-current" aria-current="step"><span class="step__dot"></span><c:out value="${s}"/></li>
                                                     <c:set var="past" value="${false}"/>
                                                 </c:when>
                                                 <c:when test="${past}">
@@ -76,13 +108,19 @@
                                     </ul>
 
                                     <c:if test="${not empty order.note}">
-                                        <div class="note">Note: <c:out value="${order.note}"/></div>
+                                        <div class="note note--info">Note: <c:out value="${order.note}"/></div>
                                     </c:if>
 
-                                    <div class="qtable-wrap mt-3">
+                                    <p class="eyebrow mt-4">Items</p>
+                                    <div class="qtable-wrap">
                                         <table class="qtable">
                                             <thead>
-                                                <tr><th>Item</th><th class="num">Unit price</th><th class="num">Qty</th><th class="num">Line total</th></tr>
+                                                <tr>
+                                                    <th scope="col">Item</th>
+                                                    <th scope="col" class="num">Unit price</th>
+                                                    <th scope="col" class="num">Qty</th>
+                                                    <th scope="col" class="num">Line total</th>
+                                                </tr>
                                             </thead>
                                             <tbody>
                                                 <c:forEach var="line" items="${lines}">
@@ -102,30 +140,51 @@
                                     </div>
                                 </div>
 
-                                <aside class="panel--cloud">
-                                    <p class="eyebrow">Need help?</p>
-                                    <p class="caption mb-3">Call a staff member or ask for the bill.</p>
-                                    <form method="post" action="${ctx}/assistance" class="stack-sm">
-                                        <button type="submit" name="type" value="call" class="qbtn qbtn--ink qbtn--block">Call Staff</button>
-                                        <button type="submit" name="type" value="bill" class="qbtn qbtn--outline qbtn--block" style="background:#fff;">Request Bill</button>
-                                    </form>
+                                <%-- ------------------- Summary + help -------------------- --%>
+                                <aside class="stack">
+                                    <div class="panel--cloud">
+                                        <p class="eyebrow">Summary</p>
+                                        <div class="summary-line">
+                                            <span>Order</span>
+                                            <span class="strong">#<c:out value="${order.orderId}"/></span>
+                                        </div>
+                                        <div class="summary-line">
+                                            <span>Kitchen status</span>
+                                            <span class="strong"><c:out value="${order.status}"/></span>
+                                        </div>
+                                        <div class="summary-line summary-line--total">
+                                            <span>Total</span>
+                                            <span class="price"><fmt:formatNumber value="${total}" type="number" groupingUsed="true"/> &#273;</span>
+                                        </div>
+                                        <a href="${ctx}/menu" class="qbtn qbtn--ink qbtn--block mt-3">Add more dishes</a>
+                                    </div>
+
+                                    <div class="panel">
+                                        <p class="eyebrow">Need help?</p>
+                                        <p class="caption mb-3">Call a staff member or ask for the bill at any time.</p>
+                                        <form method="post" action="${ctx}/assistance" class="stack-sm">
+                                            <button type="submit" name="type" value="call" class="qbtn qbtn--outline qbtn--block">Call Staff</button>
+                                            <button type="submit" name="type" value="bill" class="qbtn qbtn--outline qbtn--block">Request Bill</button>
+                                        </form>
+                                    </div>
                                 </aside>
                             </div>
                         </c:otherwise>
                     </c:choose>
 
                     <c:if test="${empty order}">
-                        <div class="panel--cloud section mt-section">
+                        <div class="panel mt-section">
                             <p class="eyebrow">Need help?</p>
+                            <p class="caption mb-3">Call a staff member or ask for the bill at any time.</p>
                             <form method="post" action="${ctx}/assistance" class="btn-row">
-                                <button type="submit" name="type" value="call" class="qbtn qbtn--ink qbtn--sm">Call Staff</button>
-                                <button type="submit" name="type" value="bill" class="qbtn qbtn--outline qbtn--sm" style="background:#fff;">Request Bill</button>
+                                <button type="submit" name="type" value="call" class="qbtn qbtn--outline qbtn--sm">Call Staff</button>
+                                <button type="submit" name="type" value="bill" class="qbtn qbtn--outline qbtn--sm">Request Bill</button>
                             </form>
                         </div>
                     </c:if>
+
                 </div>
             </main>
-
         </div>
     </body>
 </html>
