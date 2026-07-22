@@ -56,8 +56,8 @@ public class SubmitOrderServlet extends CustomerBaseServlet {
 
         Cart cart = getCart(request);
         if (cart.isEmpty()) {
-            // Nothing to submit: send them back to the cart.
-            response.sendRedirect(request.getContextPath() + "/cart");
+            // Nothing to submit: send them back to the menu / cart page.
+            response.sendRedirect(request.getContextPath() + "/menu?err=empty");
             return;
         }
 
@@ -79,10 +79,7 @@ public class SubmitOrderServlet extends CustomerBaseServlet {
                     orderId = orderDAO.createOrder(conn, order);
                     if (orderId <= 0) {
                         conn.rollback();
-                        request.setAttribute("error",
-                                "Could not submit your order. Please try again.");
-                        request.getRequestDispatcher("/WEB-INF/views/customer/cart.jsp")
-                                .forward(request, response);
+                        response.sendRedirect(request.getContextPath() + "/menu?err=submit");
                         return;
                     }
                     tableDAO.updateTableStatus(conn, table.getTableId(), "Occupied");
@@ -116,9 +113,7 @@ public class SubmitOrderServlet extends CustomerBaseServlet {
             }
         } catch (SQLException e) {
             e.printStackTrace();
-            request.setAttribute("error", "Could not submit your order. Please try again.");
-            request.getRequestDispatcher("/WEB-INF/views/customer/cart.jsp")
-                    .forward(request, response);
+            response.sendRedirect(request.getContextPath() + "/menu?err=submit");
             return;
         }
 

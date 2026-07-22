@@ -1,40 +1,18 @@
-<%-- Customer top navigation. Expects session: customerTable, cart.
-     Set ${navActive} (menu|cart|status) before including to highlight a link. --%>
+<%-- Customer top navigation. Expects session: customerTable.
+     Set ${navActive} (menu|status) before including to highlight a link.
+     The cart is part of the menu page, so it has no link of its own. --%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="nctx" value="${pageContext.request.contextPath}"/>
-<div class="util-bar">
-    <div class="container-qdq util-bar__inner">
-        <span class="util-bar__note">Scan &middot; Order &middot; Enjoy &mdash; served straight to your table</span>
-        <div class="util-bar__links">
-            <a href="${nctx}/order/status">Order Status</a>
-            <c:if test="${not empty sessionScope.customerTable}">
-                <span class="muted">Table <b><c:out value="${sessionScope.customerTable.tableNumber}"/></b></span>
-            </c:if>
-        </div>
-    </div>
-</div>
 <header class="site-nav">
     <div class="container-qdq site-nav__inner">
-        <button type="button" class="qicon nav-toggle" data-nav-toggle aria-label="Menu">
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </button>
-        <a class="brand" href="${nctx}/menu">QDQ<small>Kitchen</small></a>
-        <div class="nav-scrim"></div>
-        <ul class="nav-links" id="primaryNav">
+        <ul class="nav-links nav-links--plain">
             <li><a href="${nctx}/menu" class="${navActive eq 'menu' ? 'is-active' : ''}">Menu</a></li>
-            <li><a href="${nctx}/cart" class="${navActive eq 'cart' ? 'is-active' : ''}">Cart</a></li>
             <li><a href="${nctx}/order/status" class="${navActive eq 'status' ? 'is-active' : ''}">Order Status</a></li>
         </ul>
         <div class="nav-right">
             <c:if test="${not empty sessionScope.customerTable}">
-                <span class="nav-tag d-none d-md-inline-flex">Table <b><c:out value="${sessionScope.customerTable.tableNumber}"/></b></span>
+                <span class="nav-tag">Table <b><c:out value="${sessionScope.customerTable.tableNumber}"/></b></span>
             </c:if>
-            <a class="qbtn qbtn--ink qbtn--sm cart-link" href="${nctx}/cart">
-                Cart
-                <c:if test="${not empty sessionScope.cart and sessionScope.cart.totalQuantity gt 0}">
-                    <span class="cart-count"><c:out value="${sessionScope.cart.totalQuantity}"/></span>
-                </c:if>
-            </a>
         </div>
     </div>
 </header>

@@ -12,7 +12,7 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>QDQ &mdash; <c:out value="${empty food ? 'Dish' : food.foodName}"/></title>
+        <title><c:out value="${empty food ? 'Dish' : food.foodName}"/></title>
         <%@ include file="/WEB-INF/views/common/styles.jspf" %>
     </head>
     <body>
@@ -41,12 +41,11 @@
                                         <c:when test="${not empty food.imageUrl}">
                                             <img src="<c:out value='${food.imageUrl}'/>" alt="<c:out value='${food.foodName}'/>"/>
                                         </c:when>
-                                        <c:otherwise>QDQ</c:otherwise>
+                                        <c:otherwise>&nbsp;</c:otherwise>
                                     </c:choose>
                                 </div>
 
                                 <div class="panel">
-                                    <p class="eyebrow">QDQ Kitchen</p>
                                     <h1 class="h-xl mb-3"><c:out value="${food.foodName}"/></h1>
                                     <p class="price price--lg mb-4">
                                         <fmt:formatNumber value="${food.price}" type="number" groupingUsed="true"/> &#273;
@@ -75,14 +74,6 @@
                                         </c:otherwise>
                                     </c:choose>
 
-                                    <ul class="hub-list mt-4">
-                                        <li class="hub-row" style="cursor:default;">
-                                            <span><span class="hub-row__title" style="font-size:16px;">Freshly prepared</span><span class="hub-row__desc">Cooked to order by our kitchen team.</span></span>
-                                        </li>
-                                        <li class="hub-row" style="cursor:default;">
-                                            <span><span class="hub-row__title" style="font-size:16px;">Served to your table</span><span class="hub-row__desc">No queue &mdash; we bring it to you.</span></span>
-                                        </li>
-                                    </ul>
                                 </div>
                             </div>
                         </c:otherwise>
@@ -90,8 +81,6 @@
                 </div>
             </main>
 
-            <%@ include file="/WEB-INF/views/common/footer.jspf" %>
         </div>
-        <%@ include file="/WEB-INF/views/common/scripts.jspf" %>
     </body>
 </html>

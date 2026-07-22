@@ -379,6 +379,7 @@ a:hover { color: var(--ink); }
 }
 .nav-links a:hover { border-color: var(--hairline); }
 .nav-links a.is-active { border-color: var(--ink); }
+.nav-links--plain { margin-left: 0; }
 .nav-right { display: flex; align-items: center; gap: var(--s-md); margin-left: auto; }
 
 .nav-tag {
@@ -416,9 +417,10 @@ a:hover { color: var(--ink); }
 
 /* mobile drawer */
 .nav-toggle { display: none; }
+/* .nav-links--plain (customer nav) stays a simple inline row on every size. */
 @media (max-width: 960px) {
     .nav-toggle { display: inline-flex; }
-    .nav-links {
+    .nav-links:not(.nav-links--plain) {
         position: fixed;
         inset: 0 auto 0 0;
         width: min(80vw, 320px);
@@ -434,7 +436,7 @@ a:hover { color: var(--ink); }
         z-index: 60;
     }
     .nav-links.is-open { transform: translateX(0); }
-    .nav-links a { width: 100%; padding: 16px 0; border-bottom: 1px solid var(--hairline-soft); }
+    .nav-links:not(.nav-links--plain) a { width: 100%; padding: 16px 0; border-bottom: 1px solid var(--hairline-soft); }
     .nav-scrim {
         display: none;
         position: fixed; inset: 0;
@@ -443,34 +445,6 @@ a:hover { color: var(--ink); }
     }
     .nav-scrim.is-open { display: block; }
 }
-
-/* ------------------------------- Hero ------------------------------------ */
-.hero {
-    position: relative;
-    background: var(--ink);
-    color: var(--on-primary);
-    overflow: hidden;
-    border-radius: var(--r-none);
-}
-.hero__media {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    opacity: 0.55;
-}
-.hero__inner {
-    position: relative;
-    padding-block: 72px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--s-lg);
-}
-@media (max-width: 640px) { .hero__inner { padding-block: 48px; } }
-.hero .display { color: var(--on-primary); }
-.hero__eyebrow { color: var(--stone); letter-spacing: 0.16em; }
-.hero__sub { color: var(--stone); max-width: 46ch; }
 
 /* --------------------------- Section header ------------------------------ */
 .section { margin-bottom: var(--s-section); }
@@ -486,10 +460,9 @@ a:hover { color: var(--ink); }
 /* --------------------------- Food card grid ------------------------------ */
 .food-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: var(--s-lg);
 }
-@media (max-width: 1023px) { .food-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 599px) { .food-grid { grid-template-columns: 1fr; gap: var(--s-md); } }
 
 .food-card {
@@ -763,66 +736,58 @@ textarea.input { height: auto; padding: 14px 18px; min-height: 96px; resize: ver
     font-size: 18px;
 }
 
-/* ------------------------- Auth / centered card -------------------------- */
-.auth-wrap {
-    min-height: 100vh;
-    display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-}
-@media (max-width: 860px) { .auth-wrap { grid-template-columns: 1fr; } }
-.auth-aside {
-    background: var(--ink);
-    color: var(--on-primary);
-    padding: var(--s-section);
+/* -------------------- Ordering page: menu + cart side by side ------------ */
+.table-pick {
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s-md);
+    background: var(--soft-cloud);
+    padding: var(--s-md) var(--s-lg);
+    margin-bottom: var(--s-xl);
 }
-@media (max-width: 860px) { .auth-aside { display: none; } }
-.auth-aside .display { color: var(--on-primary); }
-.auth-aside .hero__sub { color: var(--stone); }
-.auth-main {
+.table-pick > label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--charcoal);
+}
+.table-pick .select { width: auto; min-width: 220px; height: 40px; background: var(--canvas); }
+
+.order-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--s-xl);
+    align-items: start;
+}
+@media (max-width: 900px) { .order-layout { grid-template-columns: 1fr; } }
+
+/* 64px sticky nav + a little breathing room. */
+.cart-col { position: sticky; top: 80px; }
+@media (max-width: 900px) { .cart-col { position: static; } }
+
+.cart-line { padding: var(--s-md) 0; border-bottom: 1px solid var(--hairline); }
+.cart-line:last-of-type { border-bottom: none; }
+.cart-line__head { display: flex; justify-content: space-between; gap: var(--s-sm); font-size: 15px; }
+.cart-line__foot { display: flex; align-items: center; gap: var(--s-sm); margin-top: var(--s-sm); }
+.cart-line__foot .qty-input { width: 60px; }
+
+/* ------------------------- Auth / centered card -------------------------- */
+/* Login is nothing but the form box, centered on an empty page. */
+.auth-solo {
+    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: var(--s-section) var(--s-xl);
 }
-.auth-card { width: 100%; max-width: 400px; }
-
-/* ------------------------------- Footer ---------------------------------- */
-.site-footer {
+.auth-card {
+    width: 100%;
+    max-width: 360px;
     background: var(--canvas);
-    border-top: 1px solid var(--hairline);
-    margin-top: auto;
-}
-.site-footer__inner { padding-block: var(--s-section); }
-.footer-cols {
-    display: grid;
-    grid-template-columns: 1.4fr repeat(3, 1fr);
-    gap: var(--s-xl);
-}
-@media (max-width: 780px) { .footer-cols { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 480px) { .footer-cols { grid-template-columns: 1fr; } }
-.footer-col h4 {
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin: 0 0 var(--s-md);
-    color: var(--ink);
-}
-.footer-col a, .footer-col p { display: block; font-size: 14px; color: var(--mute); margin-bottom: var(--s-sm); }
-.footer-col a:hover { color: var(--ink); text-decoration: underline; }
-.footer-fine {
-    border-top: 1px solid var(--hairline-soft);
-    margin-top: var(--s-xl);
-    padding-top: var(--s-lg);
-    font-size: 12px;
-    color: var(--mute);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-md);
-    justify-content: space-between;
+    border: 1px solid var(--hairline);
+    padding: var(--s-xl);
 }
 
 /* ----------------------------- Status stepper ---------------------------- */

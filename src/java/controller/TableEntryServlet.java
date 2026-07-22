@@ -11,13 +11,15 @@ import java.io.IOException;
 import model.RestaurantTable;
 
 /**
- * TableEntryServlet - entry point when a customer scans a table's QR code.
+ * TableEntryServlet - establishes the customer's table context.
  *
- * URL: /table/{qrCode}  (e.g. /table/QR-T01-abc123)
+ * URLs:
+ *   GET  /table/{qrCode}  (e.g. /table/QR-T01-abc123) : scan flow.
+ *   POST /table/select    (tableId)                   : picker on the menu page.
  *
- * Looks up the table by its QR code, stores it in the session as the customer's
- * table context, and forwards to the menu. An unknown QR code shows an error
- * page. This is a public endpoint (no login) and is not matched by AuthFilter.
+ * Both store the table in the session and send the customer to the menu; a bad
+ * QR code / id simply returns to the menu, where the picker is shown. Public
+ * endpoint (no login), not matched by AuthFilter.
  */
 @WebServlet(name = "TableEntryServlet", urlPatterns = {"/table/*"})
 public class TableEntryServlet extends CustomerBaseServlet {
@@ -32,28 +34,39 @@ public class TableEntryServlet extends CustomerBaseServlet {
         String pathInfo = request.getPathInfo();
         String qrCode = (pathInfo == null) ? null : pathInfo.replaceFirst("^/", "").trim();
 
-        if (qrCode == null || qrCode.isEmpty()) {
-            invalid(request, response, "No QR code provided.");
-            return;
-        }
+        RestaurantTable table = (qrCode == null || qrCode.isEmpty())
+                ? null : tableDAO.getTableByQRCode(qrCode);
 
-        RestaurantTable table = tableDAO.getTableByQRCode(qrCode);
         if (table == null) {
-            invalid(request, response, "Unknown QR code. Please scan the code on your table.");
+            // Unknown code: back to the menu, where the table can be picked.
+            response.sendRedirect(request.getContextPath() + "/menu?err=table");
             return;
         }
 
-        // Establish the table context for this customer session.
-        HttpSession session = request.getSession(true);
-        session.setAttribute(CustomerConst.TABLE, table);
-
-        response.sendRedirect(request.getContextPath() + "/menu");
+        select(request, response, table);
     }
 
-    private void invalid(HttpServletRequest request, HttpServletResponse response,
-            String message) throws ServletException, IOException {
-        request.setAttribute("error", message);
-        request.getRequestDispatcher("/WEB-INF/views/customer/noTable.jsp")
-                .forward(request, response);
+    /** Table picker on the menu page: POST /table/select with tableId. */
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        int tableId = parseInt(request.getParameter("tableId"), -1);
+        RestaurantTable table = (tableId > 0) ? tableDAO.getTableById(tableId) : null;
+
+        if (table == null) {
+            response.sendRedirect(request.getContextPath() + "/menu?err=table");
+            return;
+        }
+
+        select(request, response, table);
+    }
+
+    /** Establish the table context for this customer session. */
+    private void select(HttpServletRequest request, HttpServletResponse response,
+            RestaurantTable table) throws IOException {
+        HttpSession session = request.getSession(true);
+        session.setAttribute(CustomerConst.TABLE, table);
+        response.sendRedirect(request.getContextPath() + "/menu");
     }
 }

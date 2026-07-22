@@ -2,6 +2,7 @@ package controller;
 
 import dao.CategoryDAO;
 import dao.FoodItemDAO;
+import dao.RestaurantTableDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,30 +14,30 @@ import java.util.List;
 import java.util.Map;
 import model.Category;
 import model.FoodItem;
-import model.RestaurantTable;
 
 /**
- * MenuServlet - shows the menu for the customer's table, grouped by category.
+ * MenuServlet - the single customer ordering page: table picker + menu on the
+ * left, the session cart on the right.
  *
  * URL: /menu
  *
  * Only ACTIVE categories and AVAILABLE food items are displayed (the DAOs do
- * not filter these, so it is done here). Requires a table context in session.
+ * not filter these, so it is done here). No table context is required to VIEW
+ * the page - the table picker lives here, so this page must always render.
  */
 @WebServlet(name = "MenuServlet", urlPatterns = {"/menu"})
 public class MenuServlet extends CustomerBaseServlet {
 
     private final CategoryDAO categoryDAO = new CategoryDAO();
     private final FoodItemDAO foodDAO = new FoodItemDAO();
+    private final RestaurantTableDAO tableDAO = new RestaurantTableDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        RestaurantTable table = requireTable(request, response);
-        if (table == null) {
-            return; // response already produced
-        }
+        // Tables for the picker shown at the top of every visit to the menu.
+        request.setAttribute("tables", tableDAO.getAllTables());
 
         // Keep only active categories, in DAO order.
         List<Category> categories = new ArrayList<>();

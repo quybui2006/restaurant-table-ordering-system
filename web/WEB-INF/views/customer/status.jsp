@@ -14,7 +14,7 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>QDQ &mdash; Order Status</title>
+        <title>Order Status</title>
         <%@ include file="/WEB-INF/views/common/styles.jspf" %>
     </head>
     <body>
@@ -126,8 +126,6 @@
                 </div>
             </main>
 
-            <%@ include file="/WEB-INF/views/common/footer.jspf" %>
         </div>
-        <%@ include file="/WEB-INF/views/common/scripts.jspf" %>
     </body>
 </html>

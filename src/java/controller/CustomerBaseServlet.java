@@ -16,8 +16,9 @@ import model.RestaurantTable;
  * extend it to reuse the table-context and cart handling.
  *
  * The customer flow requires a table context in the session, established when
- * the QR code is scanned ({@link TableEntryServlet}). Any customer page reached
- * without that context is bounced to a "please scan the QR code" page.
+ * the table is picked on the menu page, or when a QR code is scanned
+ * ({@link TableEntryServlet}). Any customer page reached without that context is
+ * bounced back to the menu, where a table can be chosen.
  */
 public abstract class CustomerBaseServlet extends HttpServlet {
 
@@ -31,8 +32,9 @@ public abstract class CustomerBaseServlet extends HttpServlet {
     }
 
     /**
-     * Ensure a table context exists. If it does not, forward to the "no table"
-     * page and return {@code null} so the caller can stop processing.
+     * Ensure a table context exists. If it does not, redirect to the menu (which
+     * carries the table picker) and return {@code null} so the caller can stop
+     * processing. MenuServlet must NOT call this, or it would loop.
      *
      * @return the current {@link RestaurantTable}, or {@code null} if none
      *         (in which case a response has already been produced)
@@ -41,8 +43,7 @@ public abstract class CustomerBaseServlet extends HttpServlet {
             HttpServletResponse response) throws ServletException, IOException {
         RestaurantTable table = getTable(request);
         if (table == null) {
-            request.getRequestDispatcher("/WEB-INF/views/customer/noTable.jsp")
-                    .forward(request, response);
+            response.sendRedirect(request.getContextPath() + "/menu");
         }
         return table;
     }

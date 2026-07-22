@@ -14,13 +14,14 @@ import model.RestaurantTable;
  * CartServlet - manages the session-based cart before the order is submitted.
  *
  * URL: /cart
- *   GET               : show the cart.
+ *   GET               : nothing to show on its own - the cart is rendered on
+ *                       the right-hand side of /menu, so GET just goes there.
  *   POST action=add    (id, qty) : add a food item / increase its quantity.
  *   POST action=update (id, qty) : set an exact quantity (0 removes the line).
  *   POST action=remove (id)      : remove a food line.
  *   POST action=clear            : empty the cart.
  *
- * All POST actions redirect back to /cart (Post/Redirect/Get) to avoid
+ * All POST actions redirect back to /menu (Post/Redirect/Get) to avoid
  * duplicate submissions on refresh. Requires a table context in session.
  */
 @WebServlet(name = "CartServlet", urlPatterns = {"/cart"})
@@ -31,12 +32,7 @@ public class CartServlet extends CustomerBaseServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        RestaurantTable table = requireTable(request, response);
-        if (table == null) {
-            return;
-        }
-        request.getRequestDispatcher("/WEB-INF/views/customer/cart.jsp")
-                .forward(request, response);
+        response.sendRedirect(request.getContextPath() + "/menu");
     }
 
     @Override
@@ -72,6 +68,6 @@ public class CartServlet extends CustomerBaseServlet {
             cart.clear();
         }
 
-        response.sendRedirect(request.getContextPath() + "/cart");
+        response.sendRedirect(request.getContextPath() + "/menu");
     }
 }
